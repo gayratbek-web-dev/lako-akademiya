@@ -79,11 +79,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) yubor
 const korildi = d => (H.d[d.n]?.bol.length || 0) >= Math.floor(d.tot / 5) * KORISH;
 const bilindi = d => (H.d[d.n]?.bil.length || 0) >= d.savol.length;
 const tugadi = d => d.tayyor && !!H.d[d.n]?.tug;
-const ochiqmi = d => {
-  if (!d.tayyor) return false;
-  const i = TAYYOR.indexOf(d);
-  return (H.ochiq && MEN.role === 'admin') || i === 0 || tugadi(d) || tugadi(TAYYOR[i - 1]);
-};
+const ochiqmi = d => d.tayyor; // hamma dars ochiq, tartib faqat tavsiya
 const joriy = () => TAYYOR.find(d => !tugadi(d));
 const hisobla = () => { $('#hisob').textContent = `${TAYYOR.filter(tugadi).length} / ${HAMMA.length} dars`; };
 
@@ -111,11 +107,11 @@ const belgi = k => k === 'ha'
   : '<svg width="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 5h20v12H13l-6 5v-5H3z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 function qator(d, j) {
   const o = ochiqmi(d), t = tugadi(d), h = H.d[d.n];
-  const holat = !d.tayyor ? 'Tez orada' : t ? 'Tugadi' : !o ? daq(d.tot) : h?.bol.length ? (korildi(d) ? 'Savollar qoldi' : `${mmss(h.joy)} da to‘xtagan`) : daq(d.tot);
+  const holat = !d.tayyor ? 'Tez orada' : t ? 'Tugadi' : h?.bol.length ? (korildi(d) ? 'Test qoldi' : `${mmss(h.joy)} da to‘xtagan`) : daq(d.tot);
   const ich = `${d.tayyor ? `<img src="img/${d.n}.webp" alt="" loading="lazy" width="168" height="95">` : '<span class="bosh-kadr">Video tayyorlanmoqda</span>'}
     <div><h3>${esc(d.t)}</h3><p>${esc(d.d)}</p></div><span class="vaqt">${holat}</span>`;
   return `<li class="${t ? 'tugadi' : d === j ? 'joriy' : o ? '' : 'yopiq'}"><span class="raqam">${t ? belgi('ha') : d.n}</span>${o
-    ? `<a class="dars" href="#/dars/${d.n}">${ich}</a>` : `<div class="dars" title="${d.tayyor ? 'Avval oldingi darsni tugating' : ''}">${ich}</div>`}</li>`;
+    ? `<a class="dars" href="#/dars/${d.n}">${ich}</a>` : `<div class="dars">${ich}</div>`}</li>`;
 }
 
 // ---- dars
@@ -125,7 +121,7 @@ function darsSahifa(n, t0) {
   document.title = `${d.n}-dars. ${d.t}`;
   if (!ochiqmi(d)) {
     asosiy.innerHTML = `<div class="en ichki"><a class="orqa" href="#/">Hamma darslar</a><div class="dars-bosh"><h1>${d.n}-dars. ${esc(d.t)}</h1></div>
-      <p class="kut">${d.tayyor ? 'Bu dars hali yopiq. Avval oldingi darsni oxirigacha ko‘ring va savollariga javob bering.' : 'Bu darsning videosi tayyorlanmoqda.'}</p></div>`;
+      <p class="kut">Bu darsning videosi tayyorlanmoqda.</p></div>`;
     return;
   }
   const h = hol(n), oxir = i => d.bob[i + 1]?.[1] ?? d.tot;
@@ -141,7 +137,7 @@ function darsSahifa(n, t0) {
         <span class="tez" id="tez" role="group" aria-label="Tezlik">${[1, 1.25, 1.5].map(x => `<button data-x="${x}" aria-pressed="${x === (H.tez || 1)}">${x}×</button>`).join('')}</span></div>
     </div>
     <aside class="yon"><div class="tab" role="tablist"><button role="tab" id="tb" aria-controls="oyna" aria-selected="true">Bo‘limlar</button><button role="tab" id="tm" aria-controls="oyna" aria-selected="false">Dars matni</button></div><div class="oyna" id="oyna" role="tabpanel"></div></aside></div>
-    <section class="savollar"><div><h2>O‘zingizni tekshiring</h2><p class="izoh">Avval javobni ovoz chiqarib ayting, keyin to‘g‘risini oching. Bilmagan savolingiz yana qaytadi.</p><div class="nuqta" id="nuqta"></div></div><div class="karta" id="karta"></div></section>
+    <section class="savollar"><div><h2>Dars bo‘yicha test</h2><p class="izoh">Har savolda bitta to‘g‘ri javob bor. Tanlashingiz bilan to‘g‘ri yoki xatoligini ko‘rasiz, xato savollarni oxirida qayta yechasiz.</p><div class="nuqta" id="nuqta"></div></div><div class="karta" id="karta"></div></section>
     <div class="keyingi" id="keyingi"></div></div>`;
 
   const v = $('#v'), oyna = $('#oyna'), lenta = [...$('#lenta').children];
@@ -171,9 +167,9 @@ function darsSahifa(n, t0) {
   const shart = () => {
     const a = korildi(d) || !!h.tug, b = bilindi(d) || !!h.tug;
     if (a && b && !h.tug) { h.tug = new Date().toISOString(); saqla(n, true); }
-    $('#shart').innerHTML = `<li class="${a ? 'ha' : ''}">${a ? 'Video ko‘rildi' : 'Videoni oxirigacha ko‘ring'}</li><li class="${b ? 'ha' : ''}">${b ? 'Savollar yechildi' : `Savollar: ${h.bil.length} / ${d.savol.length}`}</li>`;
+    $('#shart').innerHTML = `<li class="${a ? 'ha' : ''}">${a ? 'Video ko‘rildi' : 'Videoni oxirigacha ko‘ring'}</li><li class="${b ? 'ha' : ''}">${b ? 'Test yechildi' : `Test: ${h.bil.length} / ${d.savol.length}`}</li>`;
     const k = HAMMA[HAMMA.indexOf(d) + 1], o = k && ochiqmi(k);
-    $('#keyingi').innerHTML = !k ? '' : `<div><span>${k.tayyor ? (o ? 'Keyingi dars' : 'Videoni ko‘rib, savollarni yechsangiz ochiladi') : 'Tez orada'}</span><b>${k.n}-dars. ${esc(k.t)}</b></div>${o ? `<a class="tug" href="#/dars/${k.n}">Keyingi darsga o‘tish</a>` : '<span class="tug" aria-disabled="true">Hali yopiq</span>'}`;
+    $('#keyingi').innerHTML = !k ? '' : `<div><span>${k.tayyor ? 'Keyingi dars' : 'Tez orada'}</span><b>${k.n}-dars. ${esc(k.t)}</b></div>${o ? `<a class="tug" href="#/dars/${k.n}">Keyingi darsga o‘tish</a>` : '<span class="tug" aria-disabled="true">Hali yopiq</span>'}`;
     hisobla();
   };
   let tejam = 0;
@@ -200,28 +196,44 @@ function darsSahifa(n, t0) {
   $('#tm').onclick = () => { tab = 'm'; chiz(); };
   $('#tez').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; H.tez = v.playbackRate = +b.dataset.x; saqla(); for (const e of $('#tez').children) e.ariaPressed = e === b; };
 
-  // savollar: bilmagani navbat oxiriga qaytadi
-  let navbat = d.savol.map((_, i) => i).filter(i => !h.bil.includes(i));
-  const karta = (ochiq = false) => {
-    const i = navbat[0];
-    $('#nuqta').innerHTML = d.savol.map((_, x) => `<i class="${h.bil.includes(x) ? 'ha' : x === i ? 'shu' : ''}"></i>`).join('');
-    $('#karta').innerHTML = i === undefined
-      ? '<p class="sav">Hamma savolga javob berdingiz.</p><p>Bir haftadan keyin yana bir marta takrorlab ko‘ring.</p><div class="tugs"><button class="tug och" data-a="qayta">Savollarni qaytadan boshlash</button></div>'
-      : `<p class="sav">${esc(d.savol[i][0])}</p>${ochiq ? `<p class="jav">${esc(d.savol[i][1])}</p>` : ''}<div class="tugs">${ochiq
-        ? '<button class="tug" data-a="bil">Shunday javob berdim</button><button class="tug och" data-a="yoq">Yana takrorlayman</button>'
-        : '<button class="tug" data-a="och">Javobni ko‘rish</button>'}</div>`;
+  // test: 4 variantdan bittasi to'g'ri; h.bil = to'g'ri yechilgan savollar, xatosi keyin qayta beriladi
+  const aralash = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  let navbat, jami, togri, xatolar, tartib;
+  const boshla = () => { navbat = d.savol.map((_, i) => i).filter(i => !h.bil.includes(i)); jami = navbat.length; togri = 0; xatolar = []; };
+  const nuqta = shu => { $('#nuqta').innerHTML = d.savol.map((_, x) => `<i class="${h.bil.includes(x) ? 'ha' : xatolar.includes(x) ? 'yoq' : x === shu ? 'shu' : ''}"></i>`).join(''); };
+  const karta = tanlov => {
+    const i = navbat[0], K = $('#karta');
+    nuqta(i);
+    if (i === undefined) {
+      const x = xatolar.length;
+      K.innerHTML = x
+        ? `<p class="sav">Natija: ${jami} ta savoldan ${togri} tasi to‘g‘ri</p><p>${x} ta savolda xato qildingiz. Shularni qayta yeching, test shunda tugaydi.</p><div class="tugs"><button class="tug" data-a="xato">Xato savollarni qayta yechish</button><button class="tug och" data-a="qayta">Testni boshidan boshlash</button></div>`
+        : `<p class="sav">${jami ? `Natija: ${jami} ta savoldan ${togri} tasi to‘g‘ri` : 'Test yechilgan'}</p><p>Bu darsning hamma savoliga to‘g‘ri javob berdingiz.</p><div class="tugs"><button class="tug och" data-a="qayta">Testni qaytadan ishlash</button></div>`;
+      return;
+    }
+    const [sav, izoh, var_] = d.savol[i], bor = tanlov !== undefined;
+    if (!bor) tartib = aralash(var_.map((_, x) => x)); // var_[0] doim to'g'ri javob
+    K.innerHTML = `<p class="nechta">${jami - navbat.length + 1}-savol, jami ${jami} ta</p><p class="sav">${esc(sav)}</p>
+      <div class="variant">${tartib.map((x, k) => `<button data-v="${x}" ${bor ? 'disabled' : ''} class="${!bor ? '' : x === 0 ? 'togri' : x === tanlov ? 'xato' : ''}"><b>${'ABCD'[k]}</b><span>${esc(var_[x])}</span></button>`).join('')}</div>
+      <div role="status">${bor ? `<p class="jav ${tanlov === 0 ? '' : 'xato'}"><b>${tanlov === 0 ? 'To‘g‘ri!' : 'Xato.'}</b> ${esc(izoh)}</p>` : ''}</div>
+      ${bor ? `<div class="tugs"><button class="tug" data-a="keyin">${navbat.length > 1 ? 'Keyingi savol' : 'Natijani ko‘rish'}</button></div>` : ''}`;
   };
   $('#karta').onclick = ev => {
-    const a = ev.target.closest('[data-a]')?.dataset.a; if (!a) return;
-    if (a === 'och') karta(true);
-    else {
-      if (a === 'bil') h.bil.push(navbat.shift());
-      if (a === 'yoq') navbat.push(navbat.shift());
-      if (a === 'qayta') { h.bil = []; navbat = d.savol.map((_, i) => i); }
-      saqla(n, true); karta(); shart();
+    const b = ev.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.v !== undefined) {
+      const x = +b.dataset.v, i = navbat[0];
+      if (x === 0) { togri++; h.bil.push(i); saqla(n, true); } else xatolar.push(i);
+      karta(x); if (x === 0) shart();
+    } else {
+      const a = b.dataset.a;
+      if (a === 'keyin') navbat.shift();
+      if (a === 'qayta') { h.bil = []; saqla(n, true); shart(); }
+      if (a === 'qayta' || a === 'xato') boshla();
+      karta();
     }
-    $('#karta .tug')?.focus({ preventScroll: true });
+    ($('#karta .tug') || $('#karta .variant button'))?.focus({ preventScroll: true });
   };
+  boshla();
   chiz(); karta(); shart();
 }
 
@@ -259,14 +271,14 @@ async function natijalar() {
     .sort((a, b) => b.t - a.t || (b.s || '').localeCompare(a.s || ''));
   $('.nat').innerHTML = `<h1>Xodimlar natijasi</h1><p>To‘q yashil: dars tugagan. Sariq: boshlangan, hali tugamagan.</p>${L.map(({ u, x, t, s }) => `
     <div class="odam"><div><b>${esc(u.name)}</b><small>${s ? `Oxirgi marta ${kun(s)}` : 'Hali boshlamagan'}</small></div>
-    <div class="katak">${HAMMA.map(d => { const y = x.find(z => z.dars === d.n), h = y?.tugagan_at ? 'ha' : y ? 'bor' : ''; return `<i class="${h}" title="${d.n}-dars. ${esc(d.t)}: ${h === 'ha' ? 'tugagan ' + kun(y.tugagan_at) : h ? `boshlangan, savollar ${y.bil.length} / ${d.savol.length}` : 'boshlanmagan'}">${d.n}</i>`; }).join('')}</div>
+    <div class="katak">${HAMMA.map(d => { const y = x.find(z => z.dars === d.n), h = y?.tugagan_at ? 'ha' : y ? 'bor' : ''; return `<i class="${h}" title="${d.n}-dars. ${esc(d.t)}: ${h === 'ha' ? 'tugagan ' + kun(y.tugagan_at) : h ? `boshlangan, test ${y.bil.length} / ${d.savol.length}` : 'boshlanmagan'}">${d.n}</i>`; }).join('')}</div>
     <span class="son">${t} / ${HAMMA.length}</span></div>`).join('')}`;
 }
 
 // ---- kirish
 function kirish(xabar = '') {
   document.title = 'Kirish. LAKO Akademiya';
-  for (const x of ['.qidir', '#men', '#ochiqL']) $(x).hidden = true;
+  for (const x of ['.qidir', '#men']) $(x).hidden = true;
   $('#hisob').textContent = '';
   asosiy.innerHTML = `<div class="kir"><form id="kf"><h1>LAKO Akademiya</h1><p>Katalog saytidagi login va parolingiz bilan kiring.</p>
     <label>Login<input id="kl" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -300,7 +312,7 @@ async function ochil(session) {
     $('#yana').onclick = () => location.reload(); return;
   }
   const admin = MEN.role === 'admin';
-  $('.qidir').hidden = $('#men').hidden = false; $('#natlink').hidden = $('#ochiqL').hidden = !admin; $('#ochiq').checked = !!H.ochiq;
+  $('.qidir').hidden = $('#men').hidden = false; $('#natlink').hidden = !admin;
   yol();
 }
 
@@ -321,7 +333,6 @@ addEventListener('hashchange', yol);
 let kut;
 $('#q').oninput = e => { clearTimeout(kut); const s = e.target.value.trim(); kut = setTimeout(() => { if (s.length > 1) location.hash = `#/qidir/${encodeURIComponent(s.replaceAll('/', ' '))}`; else if (!s && location.hash.startsWith('#/qidir')) location.hash = '#/'; }, 250); };
 $('.qidir').onsubmit = e => e.preventDefault();
-$('#ochiq').onchange = e => { H.ochiq = e.target.checked; saqla(); yol(); };
 $('#chiq').onclick = () => chiqish();
 sb.auth.getSession().then(({ data }) => ochil(data.session));
 }

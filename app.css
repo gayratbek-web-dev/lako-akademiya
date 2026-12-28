@@ -104,10 +104,19 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#fff}
 .savollar .izoh{color:var(--kul);margin-top:10px;max-width:40ch}
 .nuqta{display:flex;gap:8px;margin-top:18px}
 .nuqta i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--oltin);background:#fff}
-.nuqta .ha{background:var(--yashil);border-color:var(--yashil)}.nuqta .shu{background:var(--oltin)}
+.nuqta .ha{background:var(--yashil);border-color:var(--yashil)}.nuqta .shu{background:var(--oltin)}.nuqta .yoq{background:var(--qizil);border-color:var(--qizil)}
 .karta{border:3px solid var(--yashil);border-radius:18px;background:#fff;padding:clamp(20px,3vw,34px);min-height:250px;display:flex;flex-direction:column;gap:18px}
 .karta .sav{font:400 clamp(24px,2.6vw,30px)/1.2 Brush,cursive;color:var(--yashil)}
 .karta .jav{background:var(--och);border-radius:12px;padding:16px 18px;font-size:17px}
+.karta .jav.xato{background:var(--qiz-och)}
+.karta .nechta{font:20px/1.2 Hand,cursive;color:var(--kul);margin-bottom:-10px}
+.variant{display:grid;gap:10px}
+.variant button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:54px;padding:9px 14px;border:2.5px solid #c3d2c8;border-radius:12px;background:#fff;color:var(--ink)}
+.variant button:not(:disabled):hover{border-color:var(--yashil);background:#eef5f0}
+.variant button:disabled{cursor:default}
+.variant b{width:34px;height:34px;border-radius:50%;background:var(--och);color:var(--yashil);display:grid;place-items:center}
+.variant .togri{border-color:var(--yashil);background:var(--och)}.variant .togri b{background:var(--yashil);color:#fff}
+.variant .xato{border-color:var(--qizil);background:var(--qiz-och)}.variant .xato b{background:var(--qizil);color:#fff}
 .karta .tugs{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto}
 .keyingi{margin-top:44px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border-top:4px solid var(--krem);padding-top:24px}
 .keyingi b{font:400 27px/1.15 Brush,cursive;color:var(--yashil);display:block}
@@ -125,8 +134,6 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#fff}
 .topildi small{color:var(--kul);font-size:14px}
 
 .oxir{background:var(--yashil);color:#d5e4dc;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:18px max(20px,calc((100% - 1200px)/2))}
-.oxir label{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer}
-.oxir input{width:20px;height:20px;accent-color:var(--oltin)}
 
 @media(max-width:1000px){
  .sahna{grid-template-columns:minmax(0,1fr)}
